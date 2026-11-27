@@ -9,55 +9,8 @@ import { EventBus } from '../systems/EventBus';
 import { GAME_WIDTH, GAME_HEIGHT } from '../config/gameConfig';
 import { sounds } from '../utils/soundManager';
 import { AssetGenerator } from '../utils/assetGenerator';
-
-// ---------------------------------------------------------------------------
-// ParallaxSystem — private helper (not exported)
-// ---------------------------------------------------------------------------
-class ParallaxSystem {
-  private layers: Phaser.GameObjects.TileSprite[] = [];
-
-  constructor(scene: Phaser.Scene, worldId: string) {
-    const fallbackWorld = 'jungle';
-
-    const layerDefs: { suffix: string; depth: number }[] = [
-      { suffix: 'far',  depth: -10 },
-      { suffix: 'mid',  depth: -9  },
-      { suffix: 'near', depth: -8  },
-    ];
-
-    for (const def of layerDefs) {
-      const preferredKey = `parallax-${worldId}-${def.suffix}`;
-      const fallbackKey  = `parallax-${fallbackWorld}-${def.suffix}`;
-      const key = scene.textures.exists(preferredKey) ? preferredKey : fallbackKey;
-
-      // Only create the layer if the texture actually exists
-      if (!scene.textures.exists(key)) continue;
-
-      const tile = scene.add.tileSprite(
-        GAME_WIDTH / 2,
-        GAME_HEIGHT / 2,
-        GAME_WIDTH,
-        GAME_HEIGHT,
-        key,
-      );
-      tile.setScrollFactor(0);
-      tile.setDepth(def.depth);
-      this.layers.push(tile);
-    }
-  }
-
-  update(cameraScrollY: number): void {
-    const speeds = [0.08, 0.25, 0.55];
-    this.layers.forEach((layer, i) => {
-      layer.tilePositionY = cameraScrollY * (speeds[i] ?? 0.08);
-    });
-  }
-
-  destroy(): void {
-    this.layers.forEach(l => l.destroy());
-    this.layers = [];
-  }
-}
+import { WorldManager } from '../world/WorldManager';
+import { SpawnDirector } from '../world/SpawnDirector';
 
 // ---------------------------------------------------------------------------
 // GameScene
@@ -68,13 +21,9 @@ export class GameScene extends Phaser.Scene {
   private insects!: Phaser.Physics.Arcade.Group;
   private hazards!: Phaser.Physics.Arcade.Group;
   private platformGen!: PlatformGenerator;
+  private spawnDirector!: SpawnDirector;
+  private worldManager!: WorldManager;
   private scoreSystem!: ScoreSystem;
-
-  // Parallax system (replaces single backgroundTile)
-  private parallaxSystem: ParallaxSystem | null = null;
-
-  // Ambient particles
-  private ambientEmitter: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
 
   private cameraMinY: number = 0;
   private isGameOver: boolean = false;
@@ -120,6 +69,8 @@ export class GameScene extends Phaser.Scene {
       this.insects,
       this.hazards
     );
+    this.spawnDirector = new SpawnDirector(this.platformGen);
+    this.worldManager = new WorldManager();
 
     // Initial setup
     this.setupNewGame();
@@ -155,43 +106,6 @@ export class GameScene extends Phaser.Scene {
     const startPlatformY = GAME_HEIGHT - 120;
     const startGeckoY = startPlatformY - 40;
 
-    // ---- Parallax system (replaces single TileSprite background) -----------
-    if (this.parallaxSystem) { this.parallaxSystem.destroy(); }
-    this.parallaxSystem = new ParallaxSystem(this, this.selectedWorldId);
-
-    // ---- Ambient particle emitter ------------------------------------------
-    if (this.ambientEmitter) { this.ambientEmitter.destroy(); this.ambientEmitter = null; }
-
-    const particleWorlds = ['jungle', 'cosmos', 'frozen_peaks'];
-    if (particleWorlds.includes(this.selectedWorldId) && this.textures.exists('sparkle')) {
-      const tint =
-        this.selectedWorldId === 'cosmos'       ? 0xa5b4fc :
-        this.selectedWorldId === 'frozen_peaks' ? 0xbae6fd :
-                                                  0xF4C879;
-
-      this.ambientEmitter = this.add.particles(0, 0, 'sparkle', {
-        x:         { min: 20,              max: GAME_WIDTH - 20   },
-        y:         { min: -200,            max: GAME_HEIGHT + 200 },
-        speedX:    { min: -15,             max: 15                },
-        speedY:    { min: -20,             max: -5                },
-        scale:     { start: 0.4,          end: 0                 },
-        alpha:     { start: 0.7,          end: 0                 },
-        lifespan:  { min: 2000,           max: 4000              },
-        frequency: 400,
-        quantity:  1,
-        tint,
-        gravityY: -20,
-      });
-
-      if (this.ambientEmitter) {
-        this.ambientEmitter.setScrollFactor(0);
-        this.ambientEmitter.setDepth(-1);
-      }
-    }
-
-    // ---- Reset platforms, collectibles, and hazards with active world theme -
-    this.platformGen.init(startPlatformY, this.selectedWorldId);
-
     // ---- Destroy existing player if any ------------------------------------
     if (this.player) {
       this.player.destroy();
@@ -200,6 +114,17 @@ export class GameScene extends Phaser.Scene {
     // ---- Create player with active character skin --------------------------
     this.player = new Gecko(this, GAME_WIDTH / 2, startGeckoY, this.selectedGeckoId);
     this.player.setDepth(5);
+
+    // ---- Load active world & configure spawn director ----------------------
+    const worldDef = this.worldManager.loadWorld(this.selectedWorldId, {
+      scene: this,
+      player: this.player,
+      platforms: this.platforms,
+      insects: this.insects,
+      hazards: this.hazards,
+      worldId: this.selectedWorldId,
+    });
+    this.spawnDirector.configure(startPlatformY, this.selectedWorldId, worldDef.spawnConfig);
 
     // One-way collision with platforms
     this.physics.add.collider(
@@ -274,11 +199,11 @@ export class GameScene extends Phaser.Scene {
         this.cameras.main.scrollY = this.cameraMinY;
       }
 
-      // Update parallax layers
-      if (this.parallaxSystem) this.parallaxSystem.update(this.cameras.main.scrollY);
+      // Update world environment & mechanics
+      this.worldManager.update(time, delta, this.cameras.main.scrollY);
 
       // Update procedural generation
-      this.platformGen.update(this.cameraMinY);
+      this.spawnDirector.update(this.cameraMinY);
 
       // Check fall below camera (Fall death)
       const deathYThreshold = this.cameras.main.scrollY + GAME_HEIGHT + 35;
