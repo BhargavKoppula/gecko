@@ -1,5 +1,6 @@
 import { WorldDefinition } from '../types';
 import { ThermalUpdraftMechanic } from '../mechanics/ThermalUpdraftMechanic';
+import { HeatedPlatformMechanic } from '../mechanics/HeatedPlatformMechanic';
 
 export const MAGMA_WORLD_DEF: WorldDefinition = {
   id: 'volcano',
@@ -37,7 +38,7 @@ export const MAGMA_WORLD_DEF: WorldDefinition = {
     },
     ambientTint: '#ef4444',
   },
-  mechanics: [new ThermalUpdraftMechanic()],
+  mechanics: [new ThermalUpdraftMechanic(), new HeatedPlatformMechanic()],
   spawnConfig: {
     basicWeight: 0.42,
     smallWeight: 0.24,

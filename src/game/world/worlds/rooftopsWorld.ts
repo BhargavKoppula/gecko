@@ -1,5 +1,6 @@
 import { WorldDefinition } from '../types';
 import { NeonPulseMechanic } from '../mechanics/NeonPulseMechanic';
+import { VentBounceMechanic } from '../mechanics/VentBounceMechanic';
 
 export const ROOFTOPS_WORLD_DEF: WorldDefinition = {
   id: 'rooftops',
@@ -37,7 +38,7 @@ export const ROOFTOPS_WORLD_DEF: WorldDefinition = {
     },
     ambientTint: '#c084fc',
   },
-  mechanics: [new NeonPulseMechanic()],
+  mechanics: [new NeonPulseMechanic(), new VentBounceMechanic()],
   spawnConfig: {
     basicWeight: 0.4,
     smallWeight: 0.25,

@@ -108,6 +108,15 @@ export class Platform extends Phaser.Physics.Arcade.Sprite {
       yoyo: true,
       repeat: 6,
       onComplete: () => {
+        if (!this.scene || !this.active) return;
+
+        // Disable collision immediately as collapse begins
+        const body = this.body as Phaser.Physics.Arcade.Body | null;
+        if (body) {
+          body.checkCollision.up = false;
+          body.enable = false;
+        }
+
         // Drop crumbs/particles
         this.spawnCrumbleParticles();
 
@@ -119,7 +128,9 @@ export class Platform extends Phaser.Physics.Arcade.Sprite {
           duration: PLATFORM_CONFIG.CRUMBLE_FADE_MS,
           ease: 'Cubic.easeIn',
           onComplete: () => {
-            this.destroy();
+            if (this.active) {
+              this.destroy();
+            }
           },
         });
       },

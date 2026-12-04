@@ -10,6 +10,8 @@ import { UnlockEngine } from './game/systems/UnlockEngine';
 import { AchievementEngine } from './game/systems/AchievementEngine';
 import { ACHIEVEMENTS } from './game/config/achievementConfig';
 import { DailyChallengeEngine } from './game/systems/DailyChallengeEngine';
+import { WorldChallengeEngine } from './game/systems/WorldChallengeEngine';
+import { WorldMasteryEngine } from './game/systems/WorldMasteryEngine';
 import { DAILY_CHALLENGES, DailyChallengeDef } from './game/config/dailyChallengeConfig';
 import { sounds } from './game/utils/soundManager';
 import { GeckoCollectionModal } from './components/GeckoCollectionModal';
@@ -135,6 +137,21 @@ export const App: React.FC = () => {
         durationMs,
         insectsCollected,
         highestCombo,
+      });
+
+      // Update world-specific challenges & mastery
+      WorldChallengeEngine.updateProgress(updatedSave, {
+        worldId,
+        height,
+        durationMs,
+        insectsCollected,
+        highestCombo,
+      });
+      WorldMasteryEngine.recordRun(updatedSave, {
+        worldId,
+        height,
+        durationMs,
+        insectsCollected,
       });
 
       savePlayerSave(updatedSave);

@@ -15,6 +15,7 @@ import {
 import { PlayerSave } from '../extension/storage/playerSave';
 import { GECKO_CHARACTERS, GeckoCharacterDef } from '../game/config/characterConfig';
 import { WORLDS_CONFIG, WorldDef } from '../game/config/worldConfig';
+import { WorldMasteryEngine } from '../game/systems/WorldMasteryEngine';
 import { CREATURES, CreatureDef } from '../game/config/creatureConfig';
 import { ACHIEVEMENTS, AchievementDef, getAchievementMetric } from '../game/config/achievementConfig';
 import { UNLOCK_CONFIG } from '../game/config/unlockConfig';
@@ -510,6 +511,7 @@ export const JournalModal: React.FC<JournalModalProps> = ({
               const hasPlayed = playerSave.discoveries.worldIdsPlayed.includes(world.id);
               const rule = UNLOCK_CONFIG.find((r) => r.id === world.id && r.category === 'world');
               const evalResult = rule ? UnlockEngine.evaluateRule(rule, playerSave) : null;
+              const mastery = WorldMasteryEngine.getSummary(playerSave, world.id);
 
               return (
                 <div
@@ -553,7 +555,21 @@ export const JournalModal: React.FC<JournalModalProps> = ({
                                 borderRadius: 8,
                               }}
                             >
-                              CURRENT
+                              ACTIVE
+                            </span>
+                          )}
+                          {isUnlocked && (
+                            <span
+                              style={{
+                                fontSize: '0.6rem',
+                                fontWeight: 700,
+                                color: '#cbd5e1',
+                                background: 'rgba(255,255,255,0.08)',
+                                padding: '1px 6px',
+                                borderRadius: 8,
+                              }}
+                            >
+                              {mastery.tier} ({mastery.percent}%) · {mastery.challengesCompleted}/{mastery.challengesTotal} Challenges
                             </span>
                           )}
                           {hasPlayed && !isSelected && (

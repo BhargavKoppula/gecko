@@ -2,12 +2,20 @@ import Phaser from 'phaser';
 import { WorldContext, WorldMechanic } from '../types';
 import { GAME_WIDTH, GAME_HEIGHT } from '../../config/gameConfig';
 
+export interface WindGustOptions {
+  id?: string;
+  tint?: number;
+  force?: number;
+}
+
 /**
- * Periodic horizontal wind gusts in Sunbaked Canyon.
+ * Periodic horizontal wind/snow gusts.
  * Gently nudges the gecko while airborne without altering core Gecko.ts physics.
  */
 export class WindGustMechanic implements WorldMechanic {
-  public readonly id = 'canyon-wind-gust';
+  public readonly id: string;
+  private readonly tint: number;
+  private readonly force: number;
 
   private gustTimer: number = 0;
   private gustDuration: number = 0;
@@ -15,6 +23,12 @@ export class WindGustMechanic implements WorldMechanic {
   private isGustActive: boolean = false;
   private nextGustDelay: number = 5500;
   private windEmitter: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
+
+  constructor(options: WindGustOptions = {}) {
+    this.id = options.id ?? 'canyon-wind-gust';
+    this.tint = options.tint ?? 0xfdba74;
+    this.force = options.force ?? 42;
+  }
 
   public initialise(context: WorldContext): void {
     this.reset(context);
@@ -28,7 +42,7 @@ export class WindGustMechanic implements WorldMechanic {
         speedY: { min: -10, max: 10 },
         scale: { start: 0.7, end: 0 },
         alpha: { start: 0.45, end: 0 },
-        tint: 0xfdba74,
+        tint: this.tint,
         frequency: 65,
         emitting: false,
       });
@@ -57,7 +71,7 @@ export class WindGustMechanic implements WorldMechanic {
     // Apply gentle horizontal wind drift only while airborne
     const body = context.player.body as Phaser.Physics.Arcade.Body | null;
     if (body && !body.blocked.down && !body.touching.down) {
-      body.x += this.gustDirection * 42 * (delta / 1000);
+      body.x += this.gustDirection * this.force * (delta / 1000);
     }
   }
 

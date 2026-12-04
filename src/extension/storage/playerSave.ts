@@ -31,6 +31,13 @@ export interface DailyChallengeState {
   completed: boolean;
 }
 
+export interface WorldMasteryStats {
+  runs: number;
+  bestHeight: number;
+  totalPlayTimeMs: number;
+  insectsCollected: number;
+}
+
 export interface PlayerSave {
   version: number;
   stats: PlayerStats;
@@ -48,6 +55,9 @@ export interface PlayerSave {
     worldIdsPlayed: string[];
   };
   daily: DailyChallengeState;
+  worldChallenges?: Record<string, { progress: number; completed: boolean }>;
+  worldMastery?: Record<string, WorldMasteryStats>;
+  adventureCompletedIds?: string[];
   history: RunRecord[];
   settings: {
     soundMuted: boolean;

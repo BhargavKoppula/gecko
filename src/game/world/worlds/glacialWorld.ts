@@ -1,5 +1,6 @@
 import { WorldDefinition } from '../types';
 import { SlipperyIceMechanic } from '../mechanics/SlipperyIceMechanic';
+import { WindGustMechanic } from '../mechanics/WindGustMechanic';
 
 export const GLACIAL_WORLD_DEF: WorldDefinition = {
   id: 'frozen_peaks',
@@ -37,7 +38,10 @@ export const GLACIAL_WORLD_DEF: WorldDefinition = {
     },
     ambientTint: '#38bdf8',
   },
-  mechanics: [new SlipperyIceMechanic()],
+  mechanics: [
+    new SlipperyIceMechanic(),
+    new WindGustMechanic({ id: 'glacial-snow-gust', tint: 0xbae6fd, force: 34 }),
+  ],
   spawnConfig: {
     basicWeight: 0.45,
     smallWeight: 0.25,

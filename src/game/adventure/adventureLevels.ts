@@ -1,0 +1,58 @@
+import { AdventureLevelDef } from './types';
+
+export const ADVENTURE_LEVELS: AdventureLevelDef[] = [
+  {
+    id: 'adv_1_jungle',
+    worldId: 'jungle',
+    stageNumber: 1,
+    name: 'Canopy Awakening',
+    description: 'Climb 300m through the Ancient Jungle and catch 5 insects.',
+    targetHeight: 300,
+    requiredInsects: 5,
+  },
+  {
+    id: 'adv_2_canyon',
+    worldId: 'desert',
+    stageNumber: 2,
+    name: 'Sandstone Trial',
+    description: 'Brave the Sunbaked Canyon winds to 450m and catch 8 insects.',
+    targetHeight: 450,
+    requiredInsects: 8,
+  },
+  {
+    id: 'adv_3_glacial',
+    worldId: 'frozen_peaks',
+    stageNumber: 3,
+    name: 'Frostbite Ridge',
+    description: 'Scale 600m across slippery Glacial Spires and catch 10 insects.',
+    targetHeight: 600,
+    requiredInsects: 10,
+  },
+  {
+    id: 'adv_4_magma',
+    worldId: 'volcano',
+    stageNumber: 4,
+    name: 'Caldera Ascent',
+    description: 'Cross heated Magma Cavern ledges to 750m and catch 12 insects.',
+    targetHeight: 750,
+    requiredInsects: 12,
+  },
+  {
+    id: 'adv_5_rooftops',
+    worldId: 'rooftops',
+    stageNumber: 5,
+    name: 'Neon Skyline',
+    description: 'Ride Neon Rooftops vents to 900m and catch 15 insects.',
+    targetHeight: 900,
+    requiredInsects: 15,
+  },
+  {
+    id: 'adv_6_cosmos',
+    worldId: 'cosmos',
+    stageNumber: 6,
+    name: 'Astral Summit',
+    description: 'Reach 1,100m in Cosmic Frontier low gravity and catch 18 insects.',
+    targetHeight: 1100,
+    requiredInsects: 18,
+  },
+];
