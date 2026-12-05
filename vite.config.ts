@@ -22,6 +22,9 @@ export default defineConfig({
         },
         chunkFileNames: 'assets/[name]-[hash].js',
         assetFileNames: 'assets/[name]-[hash].[ext]',
+        manualChunks: {
+          phaser: ['phaser'],
+        },
       },
     },
   },
